@@ -5,13 +5,13 @@ namespace App\Http\Controllers;
 use App\Exam;
 use App\ExamSession;
 use App\Mail\UserAssignMail;
+use App\Services\MailDelivery;
 use App\User;
 use App\UserAnswer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use App\Services\ActivityLogger;
 
@@ -96,7 +96,10 @@ class ExamController extends Controller
             'email'    => trim(strtolower($request->email)),
         ]);
 
-        Mail::to($user->email)->send(new UserAssignMail($user, $exam));
+        app(MailDelivery::class)->send($user->email, new UserAssignMail($user, $exam), [
+            'event' => 'participant_exam_invitation',
+            'exam_id' => $exam->getKey(),
+        ]);
 
         return redirect()->route('exam.instructions', $exam);
     }

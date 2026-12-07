@@ -8,8 +8,8 @@ use App\User;
 use App\VerifyUser;
 use Illuminate\Http\Request;
 use App\Exam;
+use App\Services\MailDelivery;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Mail;
 use App\Services\ActivityLogger;
 use Illuminate\Support\Facades\Log;
 
@@ -217,7 +217,11 @@ class ExamManagementController extends Controller
         ->get();
 
     foreach ($usersToNotify as $user) {
-        Mail::to($user->email)->send(new UserAssignMail($user, $exam));
+        app(MailDelivery::class)->send($user->email, new UserAssignMail($user, $exam), [
+            'event' => 'exam_assignment',
+            'exam_id' => $exam->getKey(),
+            'user_id' => $user->getKey(),
+        ]);
     }
 
     // Hapus hanya user yang tampil di layar tapi tidak dicentang

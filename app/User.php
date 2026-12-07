@@ -3,8 +3,8 @@
 namespace App;
 
 use App\Mail\UserCreatedMail;
+use App\Services\MailDelivery;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Support\Facades\Mail;
 
 class User extends Authenticatable
 {
@@ -15,7 +15,10 @@ class User extends Authenticatable
         parent::boot();
 
         static::created(function ($user) {
-            Mail::to($user->email)->send(new UserCreatedMail($user));
+            app(MailDelivery::class)->send($user->email, new UserCreatedMail($user), [
+                'event' => 'user_created',
+                'user_id' => $user->getKey(),
+            ]);
         });
     }
 

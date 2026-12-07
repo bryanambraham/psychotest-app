@@ -7,10 +7,13 @@ Sebagai bagian dari tahap selanjutnya, kami mengundang Anda untuk mengikuti psik
 @component('mail::panel')
 **Detail Akun Login:**
 * **Email / Username:** {{ $user->email }}
+* **Ujian:** {{ $exam->name }}
+@isset($user->password)
 @php
     $decrypted_password = \Illuminate\Support\Facades\Crypt::decryptString($user->password);
 @endphp
 * **Password:** {{ $decrypted_password }}
+@endisset
 * **Batas Waktu Pengerjaan:** *Maksimal 48 jam sejak email ini diterima.*
 @endcomponent
 

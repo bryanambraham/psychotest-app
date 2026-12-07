@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Mail\UserInterviewMail;
 use App\Role;
 use App\Services\ActivityLogger;
+use App\Services\MailDelivery;
 use Illuminate\Http\Request;
 use App\User;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 
 class UserController extends Controller
@@ -272,8 +272,13 @@ class UserController extends Controller
         $lokasi_diundang = $request->lokasi_diundang;
         $persiapan_diundang = $request->persiapan_diundang;
 
-        Mail::to($user->email)->send(
-            new UserInterviewMail($user, $jenis_undangan, $pengundang, $posisi_pengundang, $tanggal_diundang, $waktu_diundang, $lokasi_diundang, $persiapan_diundang)
+        app(MailDelivery::class)->send(
+            $user->email,
+            new UserInterviewMail($user, $jenis_undangan, $pengundang, $posisi_pengundang, $tanggal_diundang, $waktu_diundang, $lokasi_diundang, $persiapan_diundang),
+            [
+                'event' => 'interview_invitation',
+                'user_id' => $user->getKey(),
+            ]
         );
 
         return redirect()->route('users.index')->with('success', 'Undangan interview berhasil dikirim ke ' . $user->email . '.');

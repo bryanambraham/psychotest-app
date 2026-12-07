@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\UserController;
+use App\Services\MailDelivery;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,6 +19,13 @@ Auth::routes();
 
 Route::redirect('/register', '/login');
 
+Route::get('tes-email', function () {
+    app(MailDelivery::class)->sendRaw('exhalebryan@gmail.com', 'cahyo gl', 'tes email', [
+        'event' => 'manual_email_test',
+    ]);
+
+    return 'Email diterima oleh mail transport. Cek storage/logs/laravel.log untuk detail.';
+})->middleware(['auth', 'throttle:5,1']);
 
 // Rute Dashboard Utama setelah Login
 Route::get('/home', 'HomeController@index')->name('home');
