@@ -5,76 +5,121 @@
 </head>
 <body>
     {{-- Atribut border="1" akan otomatis menjadi garis (border) tabel di Excel --}}
-    <table border="1" style="border-collapse: collapse; width: 100%; font-family: Arial, sans-serif;">
+    <table border="1" style="border-collapse: collapse; font-family: Arial, sans-serif;">
         <thead>
             <tr>
                 {{-- Judul Besar --}}
-                <th colspan="3" style="background-color: #4e73df; color: #ffffff; font-size: 16px; font-weight: bold; text-align: center; height: 40px; vertical-align: middle;">
+                <th colspan="4" style="background-color: #4e73df; color: #ffffff; font-size: 16px; font-weight: bold; text-align: center; height: 40px; vertical-align: middle;">
                     LAPORAN HASIL UJIAN PSIKOTES
                 </th>
             </tr>
         </thead>
         <tbody>
-            <tr><td colspan="3"></td></tr>
+            <tr><td colspan="4"></td></tr>
 
             {{-- ===================================== --}}
-            {{-- DATA PESERTA --}}
+            {{-- DATA PESERTA DARI HRD --}}
             {{-- ===================================== --}}
             <tr>
-                <td colspan="3" style="background-color: #f8f9fc; font-weight: bold; text-align: center;">INFO PESERTA</td>
+                <td colspan="4" style="background-color: #4e73df; font-weight: bold; text-align: center;">INFO PESERTA (DIISI HRD)</td>
             </tr>
             <tr>
-                <td style="font-weight: bold; width: 150px;">Nama</td>
-                <td colspan="2" style="width: 500px;">{{ $vName }}</td>
+                <td style="font-weight: bold;">Nama</td>
+                <td colspan="3">{{ $session->user->name }}</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Email</td>
-                <td colspan="2">{{ $vEmail }}</td>
+                <td colspan="3">{{ $session->user->email }}</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Telepon</td>
                 {{-- mso-number-format:'\@' mencegah Excel menghilangkan angka 0 di depan nomor telepon --}}
-                <td colspan="2" style="mso-number-format:'\@';">{{ $vPhone }}</td>
+                <td colspan="3" style="mso-number-format:'\@';">{{ $session->user->phone ?? '-' }}</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Posisi Dilamar</td>
-                <td colspan="2">{{ $vPos }}</td>
+                <td colspan="3">{{ $session->user->position ?? '-' }}</td>
             </tr>
 
-            <tr><td colspan="3"></td></tr>
+            <tr><td colspan="4"></td></tr>
+
+            {{-- ===================================== --}}
+            {{-- DATA VERIFIKASI PESERTA --}}
+            {{-- ===================================== --}}
+            <tr>
+                <td colspan="4" style="background-color: #4e73df; font-weight: bold; text-align: center;">INFO VERIFIKASI PESERTA (DIISI USER)</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold;">Nama</td>
+                <td colspan="3">{{ $verifyUser->name ?? $session->user->name }}</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold;">Email</td>
+                <td colspan="3">{{ $verifyUser->email ?? $session->user->email }}</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold;">Telepon</td>
+                <td colspan="3" style="mso-number-format:'\@';">{{ $verifyUser->phone ?? $session->user->phone ?? '-' }}</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold;">Posisi Dilamar</td>
+                <td colspan="3">{{ $verifyUser->position ?? $session->user->position ?? '-' }}</td>
+            </tr>
+
+            <tr><td colspan="4"></td></tr>
 
             {{-- ===================================== --}}
             {{-- DATA UJIAN --}}
             {{-- ===================================== --}}
             <tr>
-                <td colspan="3" style="background-color: #f8f9fc; font-weight: bold; text-align: center;">INFO UJIAN</td>
+                <td colspan="4" style="background-color: #4e73df; font-weight: bold; text-align: center;">INFO UJIAN</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Nama Ujian</td>
-                <td colspan="2">{{ $session->exam->name }}</td>
+                <td colspan="3">{{ $session->exam->name }}</td>
             </tr>
-            <tr>
+            <!-- <tr>
                 <td style="font-weight: bold;">Tipe Ujian</td>
-                <td colspan="2">{{ strtoupper($session->exam->type) }}</td>
-            </tr>
+                <td colspan="3">{{ strtoupper($session->exam->type) }}</td>
+            </tr> -->
             <tr>
                 <td style="font-weight: bold;">Status</td>
-                <td colspan="2">{{ strtoupper($session->status) }}</td>
+                <td colspan="3">{{ strtoupper($session->status) }}</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold;">Waktu Mulai</td>
+                <td colspan="3">{{ $session->created_at ?? '-' }}</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Waktu Selesai</td>
-                <td colspan="2">{{ $session->end_time ?? '-' }}</td>
+                <td colspan="3">{{ $session->end_time ?? '-' }}</td>
+            </tr>
+            <tr>
+                @php
+                    $score = $session->score;
+
+                    if ($score >= 70) {
+                        $scoreColor = 'background-color: #26fe60;';
+                    } elseif ($score >= 60) {
+                        $scoreColor = 'background-color: #faf026;'; 
+                    } else {
+                        $scoreColor = 'background-color: #f62b2b;'; 
+                    }
+                @endphp
+                <td style="font-weight: bold; {{ $scoreColor }}">Nilai Akhir</td>
+                <td colspan="3" style="{{ $scoreColor }}">{{ $session->score !== null ? number_format($session->score, 2) . ' / 100' : 'Belum tersedia' }}</td>
             </tr>
 
-            <tr><td colspan="3"></td></tr>
+            <tr><td colspan="4"></td></tr>
 
             {{-- ===================================== --}}
             {{-- DETAIL JAWABAN --}}
             {{-- ===================================== --}}
             <tr>
                 <th style="background-color: #1cc88a; color: white; font-weight: bold; text-align: center;">No</th>
-                <th style="background-color: #1cc88a; color: white; font-weight: bold; text-align: center; width: 400px;">Pertanyaan / Pernyataan</th>
-                <th style="background-color: #1cc88a; color: white; font-weight: bold; text-align: center; width: 400px;">Jawaban Peserta</th>
+                <th style="background-color: #1cc88a; color: white; font-weight: bold; text-align: center;">Pertanyaan / Pernyataan</th>
+                <th style="background-color: #1cc88a; color: white; font-weight: bold; text-align: center;">Jawaban Peserta</th>
+                <th style="background-color: #1cc88a; color: white; font-weight: bold; text-align: center;">Kunci Jawaban</th>
             </tr>
 
             @foreach($session->exam->questions as $question)
@@ -83,7 +128,10 @@
                     $data = $userAnswer ? $userAnswer->answers : null;
                     $answerString = '❌ Kosong / Tidak Terisi';
 
-                    if ($data) {
+                    if (isset($imageAnswerFiles[$question->number])) {
+                        $imagePath = e($imageAnswerFiles[$question->number]);
+                        $answerString = '<img src="' . $imagePath . '" alt="Gambar jawaban" width="240" height="120" />';
+                    } elseif ($data) {
                         if ($session->exam->type == 'disc') {
                             $most = $data['most'] ?? '-';
                             $least = $data['least'] ?? '-';
@@ -107,8 +155,17 @@
                             $uploadedFiles = json_decode($session->answer_file, true) ?: [];
 
                             if (!empty($uploadedFiles)) {
-                                $names = array_column($uploadedFiles, 'name');
-                                $answerString = "File Diupload: " . implode(", ", $names);
+                                $fileLinks = [];
+                                foreach ($uploadedFiles as $uploadedFile) {
+                                    $fileName = $uploadedFile['name'] ?? basename($uploadedFile['path'] ?? '');
+                                    if (!empty($uploadedFile['path'])) {
+                                        $fileUrl = e(url($uploadedFile['path']));
+                                        $fileLinks[] = '<a href="' . $fileUrl . '">' . e($fileName) . '</a>';
+                                    } else {
+                                        $fileLinks[] = e($fileName);
+                                    }
+                                }
+                                $answerString = 'File Diupload: ' . implode('<br />', $fileLinks);
                             } else {
                                 $tableData = $data ?: [];
                                 $filteredTableData = [];
@@ -157,6 +214,29 @@
                         }
                     }
 
+                    $answerKey = trim((string) $question->answer_key);
+                    $answerKeyString = 'Tidak Ada Kunci Jawaban Pasti';
+
+                    if ($answerKey !== '') {
+                        $decodedAnswerKey = json_decode($answerKey, true);
+
+                        if (is_array($decodedAnswerKey)) {
+                            $answerKeyLines = [];
+                            foreach ($decodedAnswerKey as $label => $expectedValue) {
+                                $value = is_scalar($expectedValue) || $expectedValue === null
+                                    ? (string) $expectedValue
+                                    : json_encode($expectedValue, JSON_UNESCAPED_UNICODE);
+                                $answerKeyLines[] = (is_int($label) ? '' : $label . ': ') . $value;
+                            }
+
+                            if (!empty($answerKeyLines)) {
+                                $answerKeyString = implode("\n", $answerKeyLines);
+                            }
+                        } else {
+                            $answerKeyString = $answerKey;
+                        }
+                    }
+
                     $qText = $session->exam->type == 'angka' ? 'Soal Penjumlahan Tabel Angka' : strip_tags($question->question_text);
                 @endphp
 
@@ -164,6 +244,7 @@
                     <td style="text-align: center; vertical-align: top;">{{ $question->number }}</td>
                     <td style="vertical-align: top;">{{ $qText }}</td>
                     <td style="vertical-align: top;">{!! $answerString !!}</td>
+                    <td style="vertical-align: top;">{!! nl2br(e($answerKeyString)) !!}</td>
                 </tr>
             @endforeach
         </tbody>

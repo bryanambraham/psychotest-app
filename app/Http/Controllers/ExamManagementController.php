@@ -495,17 +495,78 @@ class ExamManagementController extends Controller
         $verifyUser = \App\VerifyUser::where('email', $session->user->email)->first();
 
         $vName  = $verifyUser ? $verifyUser->name : $session->user->name;
-        $vEmail = $verifyUser ? $verifyUser->email : $session->user->email;
-        $vPhone = $verifyUser ? $verifyUser->phone : ($session->user->phone ?? '-');
-        $vPos   = $verifyUser ? $verifyUser->position : ($session->user->position ?? '-');
+        // Convert HTML report to XLSX so answer images can be embedded in the workbook.
+        $fileName = 'Hasil_Ujian_' . preg_replace('/[^A-Za-z0-9]/', '_', $vName) . '_' . date('Ymd') . '.xlsx';
+        $temporaryImagePaths = [];
+        $xlsxPath = tempnam(sys_get_temp_dir(), 'exam-results-');
 
-        // Menggunakan ekstensi .xls agar format styling HTML (warna/garis) terbaca sempurna di Excel
-        $fileName = 'Hasil_Ujian_' . preg_replace('/[^A-Za-z0-9]/', '_', $vName) . '_' . date('Ymd') . '.xls';
+        if ($xlsxPath === false) {
+            throw new \RuntimeException('Gagal menyiapkan file Excel untuk hasil ujian.');
+        }
 
-        // Lempar data ke file Blade baru yang akan kita buat
-        return response(view('admin.exams.export_excel', compact('session', 'vName', 'vEmail', 'vPhone', 'vPos')))
-            ->header('Content-Type', 'application/vnd.ms-excel')
-            ->header('Content-Disposition', 'attachment; filename="' . $fileName . '"');
+        try {
+            $imageAnswerFiles = [];
+            foreach ($session->exam->questions as $question) {
+                $userAnswer = $session->userAnswers->where('question_number', $question->number)->first();
+                $answerText = $userAnswer ? ($userAnswer->answers['answer_text'] ?? null) : null;
+
+                if (!is_string($answerText) || strpos($answerText, 'data:image/') !== 0) {
+                    continue;
+                }
+
+                if (!preg_match('/^data:image\/(png|jpe?g|gif);base64,([A-Za-z0-9+\/=]+)$/', $answerText, $matches)) {
+                    throw new \RuntimeException('Format gambar pada jawaban soal ' . $question->number . ' tidak valid.');
+                }
+
+                $imageData = base64_decode($matches[2], true);
+                $imageInfo = $imageData === false ? false : @getimagesizefromstring($imageData);
+                $expectedMimeType = $matches[1] === 'jpg' ? 'image/jpeg' : 'image/' . $matches[1];
+
+                if (
+                    $imageData === false ||
+                    strlen($imageData) > 10485760 ||
+                    !$imageInfo ||
+                    $imageInfo['mime'] !== $expectedMimeType
+                ) {
+                    throw new \RuntimeException('Gambar pada jawaban soal ' . $question->number . ' tidak dapat diproses atau melebihi 10 MB.');
+                }
+
+                $imagePath = tempnam(sys_get_temp_dir(), 'exam-answer-');
+                if ($imagePath === false) {
+                    throw new \RuntimeException('Gagal menyiapkan gambar jawaban untuk diekspor.');
+                }
+                $temporaryImagePaths[] = $imagePath;
+
+                if (file_put_contents($imagePath, $imageData) === false) {
+                    throw new \RuntimeException('Gagal menulis gambar jawaban sementara untuk diekspor.');
+                }
+
+                $imageAnswerFiles[$question->number] = $imagePath;
+            }
+
+            $html = view('admin.exams.export_excel', compact('session', 'verifyUser', 'imageAnswerFiles'))->render();
+            $spreadsheet = (new \PhpOffice\PhpSpreadsheet\Reader\Html())->loadFromString($html);
+            foreach (['A', 'B', 'C', 'D'] as $column) {
+                $spreadsheet->getActiveSheet()->getColumnDimension($column)->setAutoSize(true);
+            }
+            (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet))->save($xlsxPath);
+        } catch (\Throwable $exception) {
+            if (is_file($xlsxPath)) {
+                unlink($xlsxPath);
+            }
+
+            throw $exception;
+        } finally {
+            foreach ($temporaryImagePaths as $imagePath) {
+                if (is_file($imagePath)) {
+                    unlink($imagePath);
+                }
+            }
+        }
+
+        return response()->download($xlsxPath, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 
     // ========================================================
