@@ -62,6 +62,82 @@ class ExportExcelViewTest extends TestCase
         $this->assertStringContainsString('Kunci Jawaban', $html);
     }
 
+    public function test_number_exam_formats_answer_keys_and_marks_each_question_result()
+    {
+        $session = (object) [
+            'exam' => (object) [
+                'name' => 'Tes Akuntansi Angka',
+                'type' => 'angka',
+                'questions' => collect([
+                    (object) [
+                        'number' => 1,
+                        'question_text' => 'Soal angka benar',
+                        'answer_key' => '{"Mendatar (Baris 1)":"1234567","Menurun (Kolom 1)":"2"}',
+                    ],
+                    (object) [
+                        'number' => 2,
+                        'question_text' => 'Soal angka sebagian salah',
+                        'answer_key' => '{"Mendatar (Baris 1)":"1000","Menurun (Kolom 1)":"2000"}',
+                    ],
+                ]),
+            ],
+            'user' => (object) [
+                'name' => 'Peserta',
+                'email' => 'peserta@example.com',
+                'phone' => '-',
+                'position' => '-',
+            ],
+            'userAnswers' => collect([
+                (object) [
+                    'question_number' => 1,
+                    'answers' => ['details' => [
+                        'Mendatar (Baris 1)' => '1.234.567',
+                        'Menurun (Kolom 1)' => '2',
+                    ]],
+                ],
+                (object) [
+                    'question_number' => 2,
+                    'answers' => ['details' => [
+                        'Mendatar (Baris 1)' => '1.000',
+                        'Menurun (Kolom 1)' => '999',
+                    ]],
+                ],
+            ]),
+            'status' => 'completed',
+            'created_at' => '2026-12-09 09:40:21',
+            'end_time' => null,
+            'score' => null,
+        ];
+
+        $html = view('admin.exams.export_excel', [
+            'session' => $session,
+            'verifyUser' => null,
+            'imageAnswerFiles' => [],
+        ])->render();
+
+        $this->assertStringContainsString('Benar/Salah', $html);
+        $this->assertStringContainsString('Mendatar (Baris 1): 1.234.567', $html);
+        $this->assertStringContainsString('✅ Benar', $html);
+        $this->assertStringContainsString('❌ Salah (1/2 benar)', $html);
+        $this->assertStringContainsString('background-color: #26fe60;', $html);
+        $this->assertStringContainsString('background-color: #f62b2b;', $html);
+
+        $worksheet = (new \PhpOffice\PhpSpreadsheet\Reader\Html())
+            ->loadFromString($html)
+            ->getActiveSheet();
+        $statusColors = [];
+
+        foreach ($worksheet->getCellCollection()->getCoordinates() as $coordinate) {
+            $cellValue = $worksheet->getCell($coordinate)->getValue();
+            if ($cellValue === '✅ Benar' || $cellValue === '❌ Salah (1/2 benar)') {
+                $statusColors[$cellValue] = $worksheet->getStyle($coordinate)->getFill()->getStartColor()->getRGB();
+            }
+        }
+
+        $this->assertSame('26fe60', strtolower($statusColors['✅ Benar']));
+        $this->assertSame('f62b2b', strtolower($statusColors['❌ Salah (1/2 benar)']));
+    }
+
     public function test_export_embeds_image_answers_as_workbook_drawings()
     {
         $imagePath = tempnam(sys_get_temp_dir(), 'exam-answer-test-');

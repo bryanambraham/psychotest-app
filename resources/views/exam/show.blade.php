@@ -1054,6 +1054,7 @@
                 tableInstance = jspreadsheet(jurnalContainer, {
                     data: [['', '', '', '', ''], ['', '', '', '', '']],
                     columns: [
+                        { type: 'number', title: 'No', width: 60, align: 'right' },
                         { type: 'calendar', title: 'Tanggal', width: 120, options: { format: 'DD/MM/YYYY' } },
                         { type: 'text', title: 'Keterangan', width: 250 },
                         { type: 'text', title: 'Ref', width: 80 },

@@ -199,6 +199,7 @@
                                                                     <table class="table table-sm table-striped mb-0" style="font-size: 0.85rem;">
                                                                         <thead class="bg-light">
                                                                             <tr>
+                                                                                <th class="py-1">No</th>
                                                                                 <th class="py-1 text-center">Tanggal</th>
                                                                                 <th class="py-1">Keterangan</th>
                                                                                 <th class="py-1 text-center">Ref</th>
@@ -209,11 +210,12 @@
                                                                         <tbody>
                                                                             @foreach($filteredTableData as $row)
                                                                                 <tr>
-                                                                                    <td class="py-1 text-center">{{ $row[0] ? date('d-m-Y', strtotime($row[0])) : '' }}</td>
-                                                                                    <td class="py-1">{{ $row[1] ?? '' }}</td>
-                                                                                    <td class="py-1 text-center">{{ $row[2] ?? '' }}</td>
-                                                                                    <td class="py-1 text-right">{{ $row[3] ?? '' }}</td>
+                                                                                    <td class="py-1 text-center">{{ $row[0] ?? '' }}</td>
+                                                                                    <td class="py-1 text-center">{{ $row[1] ? date('d-m-Y', strtotime($row[0])) : '' }}</td>
+                                                                                    <td class="py-1">{{ $row[2] ?? '' }}</td>
+                                                                                    <td class="py-1 text-center">{{ $row[3] ?? '' }}</td>
                                                                                     <td class="py-1 text-right">{{ $row[4] ?? '' }}</td>
+                                                                                    <td class="py-1 text-right">{{ $row[5] ?? '' }}</td>
                                                                                 </tr>
                                                                             @endforeach
                                                                         </tbody>

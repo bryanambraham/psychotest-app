@@ -546,7 +546,7 @@ class ExamManagementController extends Controller
 
             $html = view('admin.exams.export_excel', compact('session', 'verifyUser', 'imageAnswerFiles'))->render();
             $spreadsheet = (new \PhpOffice\PhpSpreadsheet\Reader\Html())->loadFromString($html);
-            foreach (['A', 'B', 'C', 'D'] as $column) {
+            foreach (['A', 'B', 'C', 'D', 'E'] as $column) {
                 $spreadsheet->getActiveSheet()->getColumnDimension($column)->setAutoSize(true);
             }
             (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet))->save($xlsxPath);

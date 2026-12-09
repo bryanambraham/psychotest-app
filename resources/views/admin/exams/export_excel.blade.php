@@ -9,90 +9,90 @@
         <thead>
             <tr>
                 {{-- Judul Besar --}}
-                <th colspan="4" style="background-color: #4e73df; color: #ffffff; font-size: 16px; font-weight: bold; text-align: center; height: 40px; vertical-align: middle;">
+                <th colspan="5" style="background-color: #4e73df; color: #ffffff; font-size: 16px; font-weight: bold; text-align: center; height: 40px; vertical-align: middle;">
                     LAPORAN HASIL UJIAN PSIKOTES
                 </th>
             </tr>
         </thead>
         <tbody>
-            <tr><td colspan="4"></td></tr>
+            <tr><td colspan="5"></td></tr>
 
             {{-- ===================================== --}}
             {{-- DATA PESERTA DARI HRD --}}
             {{-- ===================================== --}}
             <tr>
-                <td colspan="4" style="background-color: #4e73df; font-weight: bold; text-align: center;">INFO PESERTA (DIISI HRD)</td>
+                <td colspan="5" style="background-color: #4e73df; font-weight: bold; text-align: center;">INFO PESERTA (DIISI HRD)</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Nama</td>
-                <td colspan="3">{{ $session->user->name }}</td>
+                <td colspan="4">{{ $session->user->name }}</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Email</td>
-                <td colspan="3">{{ $session->user->email }}</td>
+                <td colspan="4">{{ $session->user->email }}</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Telepon</td>
                 {{-- mso-number-format:'\@' mencegah Excel menghilangkan angka 0 di depan nomor telepon --}}
-                <td colspan="3" style="mso-number-format:'\@';">{{ $session->user->phone ?? '-' }}</td>
+                <td colspan="4" style="mso-number-format:'\@';">{{ $session->user->phone ?? '-' }}</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Posisi Dilamar</td>
-                <td colspan="3">{{ $session->user->position ?? '-' }}</td>
+                <td colspan="4">{{ $session->user->position ?? '-' }}</td>
             </tr>
 
-            <tr><td colspan="4"></td></tr>
+            <tr><td colspan="5"></td></tr>
 
             {{-- ===================================== --}}
             {{-- DATA VERIFIKASI PESERTA --}}
             {{-- ===================================== --}}
             <tr>
-                <td colspan="4" style="background-color: #4e73df; font-weight: bold; text-align: center;">INFO VERIFIKASI PESERTA (DIISI USER)</td>
+                <td colspan="5" style="background-color: #4e73df; font-weight: bold; text-align: center;">INFO VERIFIKASI PESERTA (DIISI USER)</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Nama</td>
-                <td colspan="3">{{ $verifyUser->name ?? $session->user->name }}</td>
+                <td colspan="4">{{ $verifyUser->name ?? $session->user->name }}</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Email</td>
-                <td colspan="3">{{ $verifyUser->email ?? $session->user->email }}</td>
+                <td colspan="4">{{ $verifyUser->email ?? $session->user->email }}</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Telepon</td>
-                <td colspan="3" style="mso-number-format:'\@';">{{ $verifyUser->phone ?? $session->user->phone ?? '-' }}</td>
+                <td colspan="4" style="mso-number-format:'\@';">{{ $verifyUser->phone ?? $session->user->phone ?? '-' }}</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Posisi Dilamar</td>
-                <td colspan="3">{{ $verifyUser->position ?? $session->user->position ?? '-' }}</td>
+                <td colspan="4">{{ $verifyUser->position ?? $session->user->position ?? '-' }}</td>
             </tr>
 
-            <tr><td colspan="4"></td></tr>
+            <tr><td colspan="5"></td></tr>
 
             {{-- ===================================== --}}
             {{-- DATA UJIAN --}}
             {{-- ===================================== --}}
             <tr>
-                <td colspan="4" style="background-color: #4e73df; font-weight: bold; text-align: center;">INFO UJIAN</td>
+                <td colspan="5" style="background-color: #4e73df; font-weight: bold; text-align: center;">INFO UJIAN</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Nama Ujian</td>
-                <td colspan="3">{{ $session->exam->name }}</td>
+                <td colspan="4">{{ $session->exam->name }}</td>
             </tr>
             <!-- <tr>
                 <td style="font-weight: bold;">Tipe Ujian</td>
-                <td colspan="3">{{ strtoupper($session->exam->type) }}</td>
+                <td colspan="4">{{ strtoupper($session->exam->type) }}</td>
             </tr> -->
             <tr>
                 <td style="font-weight: bold;">Status</td>
-                <td colspan="3">{{ strtoupper($session->status) }}</td>
+                <td colspan="4">{{ strtoupper($session->status) }}</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Waktu Mulai</td>
-                <td colspan="3">{{ $session->created_at ?? '-' }}</td>
+                <td colspan="4">{{ $session->created_at ?? '-' }}</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">Waktu Selesai</td>
-                <td colspan="3">{{ $session->end_time ?? '-' }}</td>
+                <td colspan="4">{{ $session->end_time ?? '-' }}</td>
             </tr>
             <tr>
                 @php
@@ -107,10 +107,10 @@
                     }
                 @endphp
                 <td style="font-weight: bold; {{ $scoreColor }}">Nilai Akhir</td>
-                <td colspan="3" style="{{ $scoreColor }}">{{ $session->score !== null ? number_format($session->score, 2) . ' / 100' : 'Belum tersedia' }}</td>
+                <td colspan="4" style="{{ $scoreColor }}">{{ $session->score !== null ? number_format($session->score, 2) . ' / 100' : 'Belum tersedia' }}</td>
             </tr>
 
-            <tr><td colspan="4"></td></tr>
+            <tr><td colspan="5"></td></tr>
 
             {{-- ===================================== --}}
             {{-- DETAIL JAWABAN --}}
@@ -120,6 +120,7 @@
                 <th style="background-color: #1cc88a; color: white; font-weight: bold; text-align: center;">Pertanyaan / Pernyataan</th>
                 <th style="background-color: #1cc88a; color: white; font-weight: bold; text-align: center;">Jawaban Peserta</th>
                 <th style="background-color: #1cc88a; color: white; font-weight: bold; text-align: center;">Kunci Jawaban</th>
+                <th style="background-color: #1cc88a; color: white; font-weight: bold; text-align: center;">Benar/Salah</th>
             </tr>
 
             @foreach($session->exam->questions as $question)
@@ -141,10 +142,9 @@
                             if (isset($data['details']) && !empty($data['details'])) {
                                 $ansArr = [];
                                 foreach ($data['details'] as $lbl => $val) {
-                                
-                                    $cleanVal = str_replace('.', '', $val);
-
-                                    $valFormat = is_numeric($cleanVal) ? number_format($cleanVal, 0, ',', '.') : $val;
+                                    $rawValue = is_scalar($val) ? (string) $val : '';
+                                    $cleanVal = str_replace('.', '', $rawValue);
+                                    $valFormat = is_numeric($cleanVal) ? number_format($cleanVal, 0, ',', '.') : $rawValue;
                                     $ansArr[] = "$lbl : $valFormat";
                                 }
                                 $answerString = implode("<br style='mso-data-placement:same-cell;' />", $ansArr);
@@ -216,6 +216,8 @@
 
                     $answerKey = trim((string) $question->answer_key);
                     $answerKeyString = 'Tidak Ada Kunci Jawaban Pasti';
+                    $decodedAnswerKey = null;
+                    $isNumberTable = $session->exam->type === 'angka' || isset($data['details']);
 
                     if ($answerKey !== '') {
                         $decodedAnswerKey = json_decode($answerKey, true);
@@ -226,6 +228,9 @@
                                 $value = is_scalar($expectedValue) || $expectedValue === null
                                     ? (string) $expectedValue
                                     : json_encode($expectedValue, JSON_UNESCAPED_UNICODE);
+                                if ($isNumberTable && is_numeric(str_replace('.', '', $value))) {
+                                    $value = number_format(str_replace('.', '', $value), 0, ',', '.');
+                                }
                                 $answerKeyLines[] = (is_int($label) ? '' : $label . ': ') . $value;
                             }
 
@@ -237,6 +242,43 @@
                         }
                     }
 
+                    $statusLabel = '-';
+                    $statusStyle = 'background-color: #e2e3e5; color: #333333;';
+
+                    if ($answerKey !== '' && $isNumberTable && is_array($decodedAnswerKey) && !empty($decodedAnswerKey)) {
+                        $correctCount = 0;
+                        $totalCount = count($decodedAnswerKey);
+
+                        foreach ($decodedAnswerKey as $label => $expectedValue) {
+                            $actualValue = $data['details'][$label] ?? null;
+                            if ($actualValue !== null) {
+                                $normalizedActual = str_replace(['.', ','], '', strtolower(trim((string) $actualValue)));
+                                $normalizedExpected = str_replace(['.', ','], '', strtolower(trim((string) $expectedValue)));
+
+                                if ($normalizedActual === $normalizedExpected) {
+                                    $correctCount++;
+                                }
+                            }
+                        }
+
+                        $isCorrect = $correctCount === $totalCount;
+                        $statusLabel = $isCorrect
+                            ? '✅ Benar'
+                            : '❌ Salah (' . $correctCount . '/' . $totalCount . ' benar)';
+                        $statusStyle = $isCorrect
+                            ? 'background-color: #26fe60; color: #000000;'
+                            : 'background-color: #f62b2b; color: #ffffff;';
+                    } elseif ($answerKey !== '') {
+                        $actualValue = $data['selected'] ?? ($data['answer_text'] ?? null);
+                        if ($actualValue !== null && strtolower(trim((string) $actualValue)) === strtolower($answerKey)) {
+                            $statusLabel = '✅ Benar';
+                            $statusStyle = 'background-color: #26fe60; color: #000000;';
+                        } else {
+                            $statusLabel = '❌ Salah';
+                            $statusStyle = 'background-color: #f62b2b; color: #ffffff;';
+                        }
+                    }
+
                     $qText = $session->exam->type == 'angka' ? 'Soal Penjumlahan Tabel Angka' : strip_tags($question->question_text);
                 @endphp
 
@@ -245,6 +287,7 @@
                     <td style="vertical-align: top;">{{ $qText }}</td>
                     <td style="vertical-align: top;">{!! $answerString !!}</td>
                     <td style="vertical-align: top;">{!! nl2br(e($answerKeyString)) !!}</td>
+                    <td style="text-align: center; vertical-align: top; font-weight: bold; {{ $statusStyle }}">{{ $statusLabel }}</td>
                 </tr>
             @endforeach
         </tbody>
