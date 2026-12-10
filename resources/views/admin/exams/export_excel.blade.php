@@ -242,32 +242,28 @@
                         }
                     }
 
+                    $numberTableEntries = [];
                     $statusLabel = '-';
                     $statusStyle = 'background-color: #e2e3e5; color: #333333;';
 
                     if ($answerKey !== '' && $isNumberTable && is_array($decodedAnswerKey) && !empty($decodedAnswerKey)) {
-                        $correctCount = 0;
-                        $totalCount = count($decodedAnswerKey);
-
                         foreach ($decodedAnswerKey as $label => $expectedValue) {
                             $actualValue = $data['details'][$label] ?? null;
-                            if ($actualValue !== null) {
-                                $normalizedActual = str_replace(['.', ','], '', strtolower(trim((string) $actualValue)));
-                                $normalizedExpected = str_replace(['.', ','], '', strtolower(trim((string) $expectedValue)));
+                            $actualText = is_scalar($actualValue) ? (string) $actualValue : '';
+                            $expectedText = is_scalar($expectedValue) ? (string) $expectedValue : '';
+                            $normalizedActual = str_replace(['.', ','], '', strtolower(trim($actualText)));
+                            $normalizedExpected = str_replace(['.', ','], '', strtolower(trim($expectedText)));
+                            $isCorrect = $actualValue !== null && $normalizedActual === $normalizedExpected;
 
-                                if ($normalizedActual === $normalizedExpected) {
-                                    $correctCount++;
-                                }
-                            }
+                            $cleanActual = str_replace('.', '', $actualText);
+                            $cleanExpected = str_replace('.', '', $expectedText);
+                            $numberTableEntries[] = [
+                                'label' => is_int($label) ? 'Item ' . ($label + 1) : $label,
+                                'actual' => is_numeric($cleanActual) ? number_format($cleanActual, 0, ',', '.') : ($actualText !== '' ? $actualText : '-'),
+                                'expected' => is_numeric($cleanExpected) ? number_format($cleanExpected, 0, ',', '.') : $expectedText,
+                                'isCorrect' => $isCorrect,
+                            ];
                         }
-
-                        $isCorrect = $correctCount === $totalCount;
-                        $statusLabel = $isCorrect
-                            ? '✅ Benar'
-                            : '❌ Salah (' . $correctCount . '/' . $totalCount . ' benar)';
-                        $statusStyle = $isCorrect
-                            ? 'background-color: #26fe60; color: #000000;'
-                            : 'background-color: #f62b2b; color: #ffffff;';
                     } elseif ($answerKey !== '') {
                         $actualValue = $data['selected'] ?? ($data['answer_text'] ?? null);
                         if ($actualValue !== null && strtolower(trim((string) $actualValue)) === strtolower($answerKey)) {
@@ -282,13 +278,33 @@
                     $qText = $session->exam->type == 'angka' ? 'Soal Penjumlahan Tabel Angka' : strip_tags($question->question_text);
                 @endphp
 
-                <tr>
-                    <td style="text-align: center; vertical-align: top;">{{ $question->number }}</td>
-                    <td style="vertical-align: top;">{{ $qText }}</td>
-                    <td style="vertical-align: top;">{!! $answerString !!}</td>
-                    <td style="vertical-align: top;">{!! nl2br(e($answerKeyString)) !!}</td>
-                    <td style="text-align: center; vertical-align: top; font-weight: bold; {{ $statusStyle }}">{{ $statusLabel }}</td>
-                </tr>
+                @if(!empty($numberTableEntries))
+                    @foreach($numberTableEntries as $entry)
+                        @php
+                            $entryStatus = $entry['isCorrect'] ? '✅ Benar' : '❌ Salah';
+                            $entryStyle = $entry['isCorrect']
+                                ? 'background-color: #26fe60; color: #000000;'
+                                : 'background-color: #f62b2b; color: #ffffff;';
+                        @endphp
+                        <tr>
+                            @if($loop->first)
+                                <td rowspan="{{ count($numberTableEntries) }}" style="text-align: center; vertical-align: top;">{{ $question->number }}</td>
+                                <td rowspan="{{ count($numberTableEntries) }}" style="vertical-align: top;">{{ $qText }}</td>
+                            @endif
+                            <td style="vertical-align: top; {{ $entryStyle }}">{{ $entry['label'] }}: {{ $entry['actual'] }}</td>
+                            <td style="vertical-align: top; {{ $entryStyle }}">{{ $entry['label'] }}: {{ $entry['expected'] }}</td>
+                            <td style="text-align: center; vertical-align: top; font-weight: bold; {{ $entryStyle }}">{{ $entryStatus }}</td>
+                        </tr>
+                    @endforeach
+                @else
+                    <tr>
+                        <td style="text-align: center; vertical-align: top;">{{ $question->number }}</td>
+                        <td style="vertical-align: top;">{{ $qText }}</td>
+                        <td style="vertical-align: top;">{!! $answerString !!}</td>
+                        <td style="vertical-align: top;">{!! nl2br(e($answerKeyString)) !!}</td>
+                        <td style="text-align: center; vertical-align: top; font-weight: bold; {{ $statusStyle }}">{{ $statusLabel }}</td>
+                    </tr>
+                @endif
             @endforeach
         </tbody>
     </table>

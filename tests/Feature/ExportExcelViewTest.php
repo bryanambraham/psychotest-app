@@ -118,24 +118,33 @@ class ExportExcelViewTest extends TestCase
         $this->assertStringContainsString('Benar/Salah', $html);
         $this->assertStringContainsString('Mendatar (Baris 1): 1.234.567', $html);
         $this->assertStringContainsString('✅ Benar', $html);
-        $this->assertStringContainsString('❌ Salah (1/2 benar)', $html);
+        $this->assertStringContainsString('❌ Salah', $html);
         $this->assertStringContainsString('background-color: #26fe60;', $html);
         $this->assertStringContainsString('background-color: #f62b2b;', $html);
 
         $worksheet = (new \PhpOffice\PhpSpreadsheet\Reader\Html())
             ->loadFromString($html)
             ->getActiveSheet();
-        $statusColors = [];
+        $correctCount = 0;
+        $incorrectCount = 0;
+        $correctColors = [];
+        $incorrectColors = [];
 
         foreach ($worksheet->getCellCollection()->getCoordinates() as $coordinate) {
             $cellValue = $worksheet->getCell($coordinate)->getValue();
-            if ($cellValue === '✅ Benar' || $cellValue === '❌ Salah (1/2 benar)') {
-                $statusColors[$cellValue] = $worksheet->getStyle($coordinate)->getFill()->getStartColor()->getRGB();
+            if ($cellValue === '✅ Benar') {
+                $correctCount++;
+                $correctColors[] = $worksheet->getStyle($coordinate)->getFill()->getStartColor()->getRGB();
+            } elseif ($cellValue === '❌ Salah') {
+                $incorrectCount++;
+                $incorrectColors[] = $worksheet->getStyle($coordinate)->getFill()->getStartColor()->getRGB();
             }
         }
 
-        $this->assertSame('26fe60', strtolower($statusColors['✅ Benar']));
-        $this->assertSame('f62b2b', strtolower($statusColors['❌ Salah (1/2 benar)']));
+        $this->assertSame(3, $correctCount);
+        $this->assertSame(1, $incorrectCount);
+        $this->assertSame(['26fe60', '26fe60', '26fe60'], array_map('strtolower', $correctColors));
+        $this->assertSame(['f62b2b'], array_map('strtolower', $incorrectColors));
     }
 
     public function test_export_embeds_image_answers_as_workbook_drawings()
